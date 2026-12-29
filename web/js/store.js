@@ -1,6 +1,7 @@
 const STORAGE_KEY = "minime3d_state_v1";
 
 const defaultState = {
+  lang: "tanglish",
   tasks: [
     { id: "t1", title: "Try uploading today's dress photo", done: false },
     { id: "t2", title: "Test voice chat with Mini-Me", done: false }
@@ -15,7 +16,7 @@ const defaultState = {
   messages: [
     {
       role: "bot",
-      text: "Hey! I'm your Mini-Me 3D ✨ Ask me doubts, say 'Add task: ...', 'Save note: ...', or upload today's dress photo in the Outfit tab!"
+      text: "Hey vanakkam! Naan unga Mini-Me 3D ✨ 'Add task: ...', 'Save note: ...' nu sollunga, illa Outfit tab-la today dress photo upload pannunga!"
     }
   ],
   outfit: {
@@ -32,6 +33,7 @@ export function loadState() {
     if (!raw) return structuredClone(defaultState);
     const parsed = JSON.parse(raw);
     return {
+      lang: parsed.lang ?? defaultState.lang,
       tasks: parsed.tasks ?? defaultState.tasks,
       notes: parsed.notes ?? defaultState.notes,
       messages: parsed.messages ?? defaultState.messages,

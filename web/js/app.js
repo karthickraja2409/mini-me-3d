@@ -7,6 +7,7 @@ const state = loadState();
 const avatar = createAvatar3D(document.getElementById("avatarCanvas"));
 
 const els = {
+  langSelect: document.getElementById("langSelect"),
   status: document.getElementById("avatarStatus"),
   outfitBadge: document.getElementById("outfitBadge"),
   waveBtn: document.getElementById("waveBtn"),
@@ -34,6 +35,59 @@ const els = {
   secondaryColor: document.getElementById("secondaryColor")
 };
 
+const I18N = {
+  en: {
+    ready: "Ready to chat • Drag to rotate",
+    listening: "Listening...",
+    speaking: "Speaking...",
+    greet: "Hey! Ask me doubts, add tasks, save notes, or upload today's dress photo so we can twin!",
+    taskAdded: (t) => `Done! Added task: "${t}".`,
+    noteSaved: (n) => `Saved your note: "${n}".`,
+    noTasks: "You're all caught up! Zero pending tasks 🎉",
+    pendingTasks: (count, list) => `You have ${count} pending task(s): ${list}.`,
+    noNotes: "You don't have any notes saved yet.",
+    notesCount: (count, latest) => `You have ${count} note(s). Latest: "${latest}".`,
+    dressHint: "Open the Outfit tab and upload today's dress photo! I'll match your colors and wear it right away.",
+    outfitMatched: (c) => `Ooh cute outfit! I matched your colors (${c}). How do I look?`,
+    fallback: "Got it! Try 'Add task: ...', 'Save note: ...', or 'Show tasks'. In Phase 3, we'll connect my Rust + Gemini AI brain!",
+    placeholder: "Ask me, or say 'Add task: ...'"
+  },
+  tanglish: {
+    ready: "Pesa ready • Drag panni rotate pannunga",
+    listening: "Kekuren...",
+    speaking: "Pesuren...",
+    greet: "Hey vanakkam! Doubts kelunga, task/note add pannunga, illa today dress photo upload pannunga!",
+    taskAdded: (t) => `Super! Task add panniyachu: "${t}".`,
+    noteSaved: (n) => `Note save panniyachu: "${n}".`,
+    noTasks: "Super! Ellam mudichitinga, pending tasks edhuvum illa 🎉",
+    pendingTasks: (count, list) => `Unga kitta ${count} pending task(s) irukku: ${list}.`,
+    noNotes: "Innum notes edhuvum save pannala.",
+    notesCount: (count, latest) => `${count} note(s) irukku. Latest: "${latest}".`,
+    dressHint: "Outfit tab open panni today dress photo upload pannunga! Naan adhe color-la wear pannikiren.",
+    outfitMatched: (c) => `Semma cute dress! Naan unga colors match panniten (${c}). Eppadi iruken?`,
+    fallback: "Purinjidhu! 'Add task: ...', 'Save note: ...' nu try pannunga. Phase 3-la Rust + Gemini AI brain connect pannalam!",
+    placeholder: "Kelunga, illa 'Add task: ...'"
+  },
+  ta: {
+    ready: "பேச தயார் • சுழற்ற இழுக்கவும்",
+    listening: "கேட்கிறேன்...",
+    speaking: "பேசுகிறேன்...",
+    greet: "வணக்கம்! சந்தேகம் கேளுங்க, டாஸ்க்/நோட் சேருங்க, அல்லது இன்றைய உடை புகைப்படத்தை பதிவேற்றுங்க!",
+    taskAdded: (t) => `சரி! டாஸ்க் சேர்க்கப்பட்டது: "${t}".`,
+    noteSaved: (n) => `குறிப்பு சேமிக்கப்பட்டது: "${n}".`,
+    noTasks: "சூப்பர்! நிலுவையில் உள்ள டாஸ்குகள் ஏதுமில்லை 🎉",
+    pendingTasks: (count, list) => `உங்களிடம் ${count} டாஸ்குகள் உள்ளன: ${list}.`,
+    noNotes: "இன்னும் குறிப்புகள் எதுவும் சேமிக்கவில்லை.",
+    notesCount: (count, latest) => `${count} குறிப்புகள் உள்ளன. சமீபத்தியது: "${latest}".`,
+    dressHint: "Outfit தாவலைத் திறந்து இன்றைய உடை புகைப்படத்தை பதிவேற்றுங்க! நான் அதே நிறத்தை அணிந்துகொள்கிறேன்.",
+    outfitMatched: (c) => `ரொம்ப அழகா இருக்கு! உங்கள் நிறத்தை (${c}) பொருத்திவிட்டேன். எப்படி இருக்கிறேன்?`,
+    fallback: "புரிந்தது! 'Add task: ...', 'Save note: ...' என முயற்சிக்கவும். Phase 3-இல் Rust + Gemini AI இணைக்கலாம்!",
+    placeholder: "கேளுங்கள், அல்லது 'Add task: ...'"
+  }
+};
+
+const tr = () => I18N[state.lang] || I18N.tanglish;
+
 let ttsOn = true;
 
 const voice = createVoice({
@@ -43,11 +97,11 @@ const voice = createVoice({
   },
   onListenChange: (listening) => {
     els.micBtn.classList.toggle("listening", listening);
-    els.status.textContent = listening ? "Listening..." : "Ready to chat • Drag to rotate";
+    els.status.textContent = listening ? tr().listening : tr().ready;
   },
   onSpeakChange: (speaking) => {
     avatar.setSpeaking(speaking);
-    els.status.textContent = speaking ? "Speaking..." : "Ready to chat • Drag to rotate";
+    els.status.textContent = speaking ? tr().speaking : tr().ready;
   }
 });
 
@@ -147,7 +201,7 @@ function handleUserMessage(rawText) {
       saveState(state);
       renderTasks();
       avatar.wave();
-      return pushBotReply(`Done! Added task: "${title}".`);
+      return pushBotReply(tr().taskAdded(title));
     }
   }
 
@@ -157,34 +211,47 @@ function handleUserMessage(rawText) {
       state.notes.unshift({ id: makeId("n"), title: "Quick Note", content });
       saveState(state);
       renderNotes();
-      return pushBotReply(`Saved your note: "${content}".`);
+      return pushBotReply(tr().noteSaved(content));
     }
   }
 
   if (lower.includes("show task") || lower.includes("my task")) {
     const pending = state.tasks.filter((t) => !t.done);
-    if (!pending.length) return pushBotReply("You're all caught up! Zero pending tasks 🎉");
-    return pushBotReply(`You have ${pending.length} pending task(s): ${pending.map((t) => t.title).join(", ")}.`);
+    if (!pending.length) return pushBotReply(tr().noTasks);
+    return pushBotReply(tr().pendingTasks(pending.length, pending.map((t) => t.title).join(", ")));
   }
 
   if (lower.includes("show note") || lower.includes("my note")) {
-    if (!state.notes.length) return pushBotReply("You don't have any notes saved yet.");
-    return pushBotReply(`You have ${state.notes.length} note(s). Latest: "${state.notes[0].title}".`);
+    if (!state.notes.length) return pushBotReply(tr().noNotes);
+    return pushBotReply(tr().notesCount(state.notes.length, state.notes[0].title));
   }
 
-  if (lower.match(/^(hi|hey|hello|vanakkam)/)) {
+  if (lower.match(/^(hi|hey|hello|vanakkam|வணக்கம்)/)) {
     avatar.wave();
-    return pushBotReply("Hey! Vanakkam! Tell me your tasks, save a note, or upload today's dress photo so we can twin!");
+    return pushBotReply(tr().greet);
   }
 
-  if (lower.includes("dress") || lower.includes("outfit")) {
-    return pushBotReply("Open the Outfit tab and upload today's dress photo! I'll match your colors and wear it right away.");
+  if (lower.includes("dress") || lower.includes("outfit") || lower.includes("உடை")) {
+    return pushBotReply(tr().dressHint);
   }
 
-  pushBotReply(
-    "Got it! Right now I'm running in free offline MVP mode. Try 'Add task: ...', 'Save note: ...', or 'Show tasks'. In Phase 3, we'll connect my Rust + Gemini AI brain!"
-  );
+  pushBotReply(tr().fallback);
 }
+
+function applyLanguage() {
+  els.langSelect.value = state.lang;
+  voice.setLang(state.lang);
+  els.status.textContent = tr().ready;
+  els.chatInput.placeholder = tr().placeholder;
+}
+
+els.langSelect.addEventListener("change", (e) => {
+  state.lang = e.target.value;
+  saveState(state);
+  applyLanguage();
+  avatar.wave();
+  pushBotReply(tr().greet);
+});
 
 // Tabs
 els.tabs.forEach((tab) => {
@@ -270,7 +337,7 @@ els.dressUpload.addEventListener("change", async (e) => {
     saveState(state);
     renderOutfit();
     avatar.wave();
-    pushBotReply(`Ooh cute outfit! I matched your colors (${result.primaryColor}). How do I look?`);
+    pushBotReply(tr().outfitMatched(result.primaryColor));
   } catch (err) {
     console.error(err);
     alert("Could not analyze that image. Please try another photo.");
@@ -278,6 +345,7 @@ els.dressUpload.addEventListener("change", async (e) => {
 });
 
 // Initial render
+applyLanguage();
 renderOutfit();
 renderChat();
 renderTasks();

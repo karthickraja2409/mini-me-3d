@@ -4,10 +4,11 @@ export function createVoice({ onResult, onListenChange, onSpeakChange }) {
   let recognition = null;
   let listening = false;
   let ttsEnabled = true;
+  let currentLang = "en-IN";
 
   if (SpeechRecognition) {
     recognition = new SpeechRecognition();
-    recognition.lang = "en-IN";
+    recognition.lang = currentLang;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
 
@@ -25,6 +26,11 @@ export function createVoice({ onResult, onListenChange, onSpeakChange }) {
       listening = false;
       onListenChange?.(false);
     };
+  }
+
+  function setLang(mode) {
+    currentLang = mode === "ta" ? "ta-IN" : "en-IN";
+    if (recognition) recognition.lang = currentLang;
   }
 
   function toggleListen() {
@@ -52,7 +58,7 @@ export function createVoice({ onResult, onListenChange, onSpeakChange }) {
     }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = "en-IN";
+    utter.lang = currentLang;
     utter.pitch = 1.12;
     utter.rate = 1.02;
     utter.onstart = () => onSpeakChange?.(true);
@@ -69,5 +75,5 @@ export function createVoice({ onResult, onListenChange, onSpeakChange }) {
     }
   }
 
-  return { toggleListen, speak, setTtsEnabled, hasStt: Boolean(recognition) };
+  return { toggleListen, speak, setTtsEnabled, setLang, hasStt: Boolean(recognition) };
 }

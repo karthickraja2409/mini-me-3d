@@ -8,7 +8,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
       }
     }
   </script>
@@ -91,6 +92,15 @@
             <small>We'll extract your colors and dress your 3D Self!</small>
           </label>
           <img id="dressPreview" class="dress-preview hidden" alt="Uploaded dress preview" />
+        </div>
+
+        <div class="control-group">
+          <label>Custom 3D Human Avatar (.glb)</label>
+          <label class="upload-box" for="avatarUpload" style="padding:10px;">
+            <input id="avatarUpload" type="file" accept=".glb,.gltf" hidden />
+            <span>🧍 Upload Real 3D Avatar (.glb)</span>
+            <small>Ready Player Me / MetaPerson / Blender model</small>
+          </label>
         </div>
 
         <div class="control-group">

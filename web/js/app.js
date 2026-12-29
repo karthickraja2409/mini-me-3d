@@ -344,6 +344,23 @@ els.dressUpload.addEventListener("change", async (e) => {
   }
 });
 
+const avatarUpload = document.getElementById("avatarUpload");
+if (avatarUpload) {
+  avatarUpload.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    try {
+      await avatar.loadGlbAvatar(url);
+      els.outfitBadge.textContent = `Custom 3D • ${file.name}`;
+      pushBotReply(`Awesome! Loaded your real 3D avatar (${file.name}). Drag to rotate me!`);
+    } catch (err) {
+      console.error(err);
+      alert("Could not load that .glb/.gltf file. Please try another 3D avatar.");
+    }
+  });
+}
+
 // Initial render
 applyLanguage();
 renderOutfit();

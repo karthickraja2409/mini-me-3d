@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 function createOutfitTexture(primary, secondary, pattern) {
   const canvas = document.createElement("canvas");
@@ -283,5 +284,43 @@ export function createAvatar3D(container) {
   }
   animate();
 
-  return { applyOutfit, setSpeaking, wave };
+  const gltfLoader = new GLTFLoader();
+  let customAvatar = null;
+
+  function loadGlbAvatar(url) {
+    return new Promise((resolve, reject) => {
+      gltfLoader.load(
+        url,
+        (gltf) => {
+          if (customAvatar) character.remove(customAvatar);
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+
+          const scale = 2.0 / Math.max(size.y, 0.01);
+          model.scale.setScalar(scale);
+          model.position.x = -center.x * scale;
+          model.position.z = -center.z * scale;
+          model.position.y = -box.min.y * scale;
+
+          upperBody.visible = false;
+          leftLeg.visible = false;
+          rightLeg.visible = false;
+          leftShoe.visible = false;
+          rightShoe.visible = false;
+
+          customAvatar = model;
+          character.add(model);
+          resolve(model);
+        },
+        undefined,
+        reject
+      );
+    });
+  }
+
+  return { applyOutfit, setSpeaking, wave, loadGlbAvatar };
 }

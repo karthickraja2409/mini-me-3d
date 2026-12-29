@@ -145,13 +145,27 @@ export function createAvatar3D(container) {
   const face = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 32), skinMat);
   head.add(face);
 
-  // Stylized Hair
+  // Stylized Hair (sitting above the eyes/forehead)
   const hairCap = new THREE.Mesh(
-    new THREE.SphereGeometry(0.38, 28, 28, 0, Math.PI * 2, 0, Math.PI * 0.58),
+    new THREE.SphereGeometry(0.385, 28, 28, 0, Math.PI * 2, 0, Math.PI * 0.42),
     hairMat
   );
-  hairCap.position.y = 0.03;
+  hairCap.position.set(0, 0.06, -0.02);
+  hairCap.rotation.x = -0.22;
   head.add(hairCap);
+
+  // Headphones
+  const bandMat = new THREE.MeshStandardMaterial({ color: 0x3f4458, roughness: 0.4, metalness: 0.35 });
+  const headBand = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.032, 10, 28, Math.PI), bandMat);
+  headBand.position.set(0, 0.04, 0);
+  head.add(headBand);
+  const earCupGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.07, 18);
+  const leftCup = new THREE.Mesh(earCupGeo, bandMat);
+  leftCup.rotation.z = Math.PI / 2;
+  leftCup.position.set(-0.4, 0.01, 0);
+  const rightCup = leftCup.clone();
+  rightCup.position.x = 0.4;
+  head.add(leftCup, rightCup);
 
   // Eyes (for blinking)
   const eyeGeo = new THREE.SphereGeometry(0.045, 16, 16);
@@ -161,6 +175,25 @@ export function createAvatar3D(container) {
   const rightEye = leftEye.clone();
   rightEye.position.x = 0.12;
   head.add(leftEye, rightEye);
+
+  // Eyebrows
+  const browGeo = new THREE.BoxGeometry(0.11, 0.022, 0.02);
+  const leftBrow = new THREE.Mesh(browGeo, hairMat);
+  leftBrow.position.set(-0.12, 0.13, 0.335);
+  const rightBrow = leftBrow.clone();
+  rightBrow.position.x = 0.12;
+  head.add(leftBrow, rightBrow);
+
+  // Stylish glasses frames
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e202c, roughness: 0.3 });
+  const lensFrameGeo = new THREE.TorusGeometry(0.082, 0.012, 8, 24);
+  const leftFrame = new THREE.Mesh(lensFrameGeo, frameMat);
+  leftFrame.position.set(-0.12, 0.04, 0.355);
+  const rightFrame = leftFrame.clone();
+  rightFrame.position.x = 0.12;
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.015, 0.015), frameMat);
+  bridge.position.set(0, 0.045, 0.355);
+  head.add(leftFrame, rightFrame, bridge);
 
   // Cute rosy cheeks
   const cheekGeo = new THREE.CircleGeometry(0.05, 16);

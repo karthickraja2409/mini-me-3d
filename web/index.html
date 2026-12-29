@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mini-Me 3D — Personal AI Self</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <div>
+          <h1>Mini-Me 3D</h1>
+          <p id="avatarStatus">Ready to chat • Drag to rotate</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="waveBtn" class="icon-btn" title="Wave">👋</button>
+        <button id="ttsToggle" class="icon-btn active" title="Toggle Voice Reply">🔊</button>
+      </div>
+    </header>
+
+    <!-- 3D Character Stage -->
+    <section class="stage-card">
+      <div id="avatarCanvas"></div>
+      <div class="stage-overlay">
+        <span id="outfitBadge" class="pill">Hoodie • #6366f1</span>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="chat">💬 Chat</button>
+      <button class="tab" data-tab="tasks">✅ Tasks <span id="taskCount" class="badge">0</span></button>
+      <button class="tab" data-tab="notes">📝 Notes <span id="noteCount" class="badge">0</span></button>
+      <button class="tab" data-tab="outfit">👕 Outfit</button>
+    </nav>
+
+    <!-- Main Panel Content -->
+    <main class="panel-area">
+      <!-- Chat Panel -->
+      <section id="tab-chat" class="panel active">
+        <div id="chatMessages" class="chat-messages"></div>
+        <div class="chat-composer">
+          <button id="micBtn" class="mic-btn" title="Voice input">🎙️</button>
+          <input id="chatInput" type="text" placeholder="Ask me, or say 'Add task: ...'" autocomplete="off" />
+          <button id="sendBtn" class="send-btn">Send</button>
+        </div>
+      </section>
+
+      <!-- Tasks Panel -->
+      <section id="tab-tasks" class="panel">
+        <div class="inline-form">
+          <input id="taskInput" type="text" placeholder="New daily task..." />
+          <button id="addTaskBtn" class="primary-btn">Add</button>
+        </div>
+        <ul id="taskList" class="item-list"></ul>
+      </section>
+
+      <!-- Notes Panel -->
+      <section id="tab-notes" class="panel">
+        <div class="note-form">
+          <input id="noteTitle" type="text" placeholder="Note title..." />
+          <textarea id="noteContent" rows="2" placeholder="Write a quick note..."></textarea>
+          <button id="addNoteBtn" class="primary-btn">Save Note</button>
+        </div>
+        <div id="noteList" class="note-grid"></div>
+      </section>
+
+      <!-- Outfit Panel -->
+      <section id="tab-outfit" class="panel">
+        <div class="outfit-upload">
+          <label class="upload-box" for="dressUpload">
+            <input id="dressUpload" type="file" accept="image/*" hidden />
+            <span>📸 Upload Today's Dress Photo</span>
+            <small>We'll extract your colors and dress your 3D Self!</small>
+          </label>
+          <img id="dressPreview" class="dress-preview hidden" alt="Uploaded dress preview" />
+        </div>
+
+        <div class="control-group">
+          <label>Outfit Style</label>
+          <div class="chip-row" id="styleChips">
+            <button class="chip active" data-style="hoodie">Hoodie</button>
+            <button class="chip" data-style="tshirt">T-Shirt</button>
+            <button class="chip" data-style="shirt">Shirt</button>
+            <button class="chip" data-style="dress">Dress</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Pattern</label>
+          <div class="chip-row" id="patternChips">
+            <button class="chip active" data-pattern="plain">Plain</button>
+            <button class="chip" data-pattern="stripes">Stripes</button>
+            <button class="chip" data-pattern="dots">Dots</button>
+          </div>
+        </div>
+
+        <div class="color-row">
+          <label>Primary <input id="primaryColor" type="color" value="#6366f1" /></label>
+          <label>Accent <input id="secondaryColor" type="color" value="#e0e7ff" /></label>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
